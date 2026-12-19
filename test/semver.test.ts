@@ -48,6 +48,13 @@ describe("parseVersion", () => {
   it("rejects numbers that cannot be represented exactly", () => {
     assert.equal(parseVersion("99999999999999999999.0.0"), null);
   });
+
+  it("rejects leading zeros in the core and numeric prerelease identifiers", () => {
+    for (const input of ["01.2.3", "1.02.3", "1.2.03", "1.2.3-01"]) {
+      assert.equal(parseVersion(input), null, input);
+    }
+    assert.ok(parseVersion("1.2.3+01"));
+  });
 });
 
 describe("formatVersion", () => {

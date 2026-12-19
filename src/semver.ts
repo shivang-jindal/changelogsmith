@@ -16,7 +16,7 @@ export interface VersionSuggestion {
 }
 
 const SEMVER_PATTERN =
-  /^v?(\d+)\.(\d+)\.(\d+)(?:-((?:[0-9A-Za-z-]+)(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
+  /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:[0-9A-Za-z-]+)(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
 
 function toNumber(value: string): number | null {
   const parsed = Number(value);
@@ -31,11 +31,15 @@ export function parseVersion(input: string): Semver | null {
   const minor = toNumber(match[2] ?? "");
   const patch = toNumber(match[3] ?? "");
   if (major === null || minor === null || patch === null) return null;
+  const prerelease = match[4] ? match[4].split(".") : [];
+  if (prerelease.some((identifier) => /^\d+$/.test(identifier) && identifier.length > 1 && identifier.startsWith("0"))) {
+    return null;
+  }
   return {
     major,
     minor,
     patch,
-    prerelease: match[4] ? match[4].split(".") : [],
+    prerelease,
     build: match[5] ? match[5].split(".") : [],
   };
 }
