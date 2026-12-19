@@ -33,7 +33,7 @@ npm link
 ## Usage
 
 ```text
-changelogsmith [--from tag] [--to HEAD] [--out CHANGELOG.md] [--version x.y.z] [--json] [--suggest-version]
+changelogsmith [--from tag] [--to HEAD] [--out CHANGELOG.md] [--version x.y.z] [--date YYYY-MM-DD] [--dry-run] [--json] [--suggest-version]
 ```
 
 | Flag                | Meaning                                                                 |
@@ -42,9 +42,13 @@ changelogsmith [--from tag] [--to HEAD] [--out CHANGELOG.md] [--version x.y.z] [
 | `--to <ref>`        | End of the range. Default: `HEAD`                                        |
 | `--out <file>`      | Changelog file to update. Default: `CHANGELOG.md`                        |
 | `--version <x.y.z>` | Version label for the new section. Default: `Unreleased`                 |
+| `--date <date>`     | Release date for the section. Default: today (UTC)                       |
+| `--dry-run`         | Print the rendered section and exit (writes nothing)                     |
 | `--suggest-version` | Print the next version implied by the commits and exit (writes nothing) |
 | `--json`            | Print the parsed commits as JSON and exit (writes nothing)               |
 | `-h`, `--help`      | Show help                                                               |
+
+`--json`, `--suggest-version` and `--dry-run` are separate output modes and cannot be combined. `--date` is useful when backfilling an old release or when output must be reproducible:
 
 Exit codes: `0` success, `1` nothing written or a git/filesystem error, `2` bad usage.
 
@@ -149,7 +153,7 @@ Rules that follow from the table:
 - The type-to-section mapping is fixed; there is no config file.
 - One changelog per repository - no per-package changelogs in a monorepo.
 - Only Conventional Commits (plus git's default revert message) are understood. Rewrite old history or accept the skipped count.
-- Section dates are the day you run the tool, in UTC.
+- Section dates default to the day you run the tool in UTC; `--date` overrides them.
 - The compare link points at the resolved range (`from...to`), not at a tag that may not exist yet.
 - Not published to npm yet.
 

@@ -13,7 +13,7 @@ describe("cli help and usage", () => {
     const result = await runCli(["--help"], process.cwd());
     assert.equal(result.code, 0);
     assert.match(result.stdout, /Usage:/);
-    for (const flag of ["--from", "--to", "--out", "--version", "--suggest-version", "--json", "--help"]) {
+    for (const flag of ["--from", "--to", "--out", "--version", "--date", "--suggest-version", "--json", "--dry-run", "--help"]) {
       assert.ok(result.stdout.includes(flag), `help should mention ${flag}`);
     }
   });
@@ -165,6 +165,21 @@ describe("cli in a repository", { skip: gitReady ? false : "git is not available
       assert.ok(changelog.includes("- two ("));
       assert.ok(!changelog.includes("- three ("));
       assert.ok(!changelog.includes("- one ("));
+    } finally {
+      await repo.cleanup();
+    }
+  });
+
+  it("previews a dated section with --dry-run without writing", async () => {
+    const repo = await createTempRepo();
+    try {
+      await repo.commit("feat: preview me");
+      const result = await runCli(["--dry-run", "--version", "1.0.0", "--date", "2020-01-02"], repo.dir);
+      assert.equal(result.code, 0, result.stderr);
+      assert.match(result.stdout, /^## \[1\.0\.0\] - 2020-01-02$/m);
+      assert.match(result.stdout, /### Added/);
+      assert.match(result.stdout, /preview me/);
+      await assert.rejects(readFile(join(repo.dir, "CHANGELOG.md"), "utf8"));
     } finally {
       await repo.cleanup();
     }

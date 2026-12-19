@@ -7,14 +7,16 @@ export interface CliArgs {
   to: string;
   out: string;
   version: string | null;
+  date: string | null;
   json: boolean;
+  dryRun: boolean;
   suggestVersion: boolean;
   help: boolean;
 }
 
 export type ParseArgsResult = { ok: true; args: CliArgs } | { ok: false; error: string };
 
-const VALUE_FLAGS = new Set(["--from", "--to", "--out", "--version"]);
+const VALUE_FLAGS = new Set(["--from", "--to", "--out", "--version", "--date"]);
 
 export function parseArgs(argv: readonly string[]): ParseArgsResult {
   const args: CliArgs = {
@@ -22,7 +24,9 @@ export function parseArgs(argv: readonly string[]): ParseArgsResult {
     to: "HEAD",
     out: DEFAULT_OUT,
     version: null,
+    date: null,
     json: false,
+    dryRun: false,
     suggestVersion: false,
     help: false,
   };
@@ -41,6 +45,10 @@ export function parseArgs(argv: readonly string[]): ParseArgsResult {
     }
     if (token === "--suggest-version") {
       args.suggestVersion = true;
+      continue;
+    }
+    if (token === "--dry-run") {
+      args.dryRun = true;
       continue;
     }
 
@@ -62,7 +70,12 @@ export function parseArgs(argv: readonly string[]): ParseArgsResult {
       if (flag === "--from") args.from = value;
       else if (flag === "--to") args.to = value;
       else if (flag === "--out") args.out = value;
-      else {
+      else if (flag === "--date") {
+        if (!isCalendarDate(value)) {
+          return { ok: false, error: `--date must be a real date in YYYY-MM-DD form (got "${value}")` };
+        }
+        args.date = value;
+      } else {
         const version = parseVersion(value);
         if (version === null) {
           return { ok: false, error: `--version must be a semantic version like 1.4.0 (got "${value}")` };
@@ -76,5 +89,16 @@ export function parseArgs(argv: readonly string[]): ParseArgsResult {
     return { ok: false, error: `unexpected argument: ${token}` };
   }
 
+  const outputModes = [args.json, args.suggestVersion, args.dryRun].filter(Boolean).length;
+  if (outputModes > 1) {
+    return { ok: false, error: "--json, --suggest-version and --dry-run are different output modes - pick one" };
+  }
+
   return { ok: true, args };
+}
+
+function isCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }

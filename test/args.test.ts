@@ -11,13 +11,15 @@ describe("parseArgs", () => {
       to: "HEAD",
       out: "CHANGELOG.md",
       version: null,
+      date: null,
       json: false,
+      dryRun: false,
       suggestVersion: false,
       help: false,
     });
   });
 
-  it("parses every flag", () => {
+  it("parses range, file and output flags", () => {
     const result = parseArgs([
       "--from",
       "v1.0.0",
@@ -28,7 +30,6 @@ describe("parseArgs", () => {
       "--version",
       "v2.0.0",
       "--json",
-      "--suggest-version",
     ]);
     assert.ok(result.ok);
     assert.equal(result.args.from, "v1.0.0");
@@ -36,7 +37,29 @@ describe("parseArgs", () => {
     assert.equal(result.args.out, "NOTES.md");
     assert.equal(result.args.version, "2.0.0");
     assert.equal(result.args.json, true);
-    assert.equal(result.args.suggestVersion, true);
+  });
+
+  it("parses --suggest-version, --dry-run and --date", () => {
+    const suggest = parseArgs(["--suggest-version"]);
+    assert.ok(suggest.ok);
+    assert.equal(suggest.args.suggestVersion, true);
+
+    const preview = parseArgs(["--dry-run", "--date", "2024-02-29"]);
+    assert.ok(preview.ok);
+    assert.equal(preview.args.dryRun, true);
+    assert.equal(preview.args.date, "2024-02-29");
+  });
+
+  it("rejects impossible dates", () => {
+    const result = parseArgs(["--date", "2024-02-30"]);
+    assert.ok(!result.ok);
+    assert.match(result.error, /--date must be a real date/);
+  });
+
+  it("rejects conflicting output modes", () => {
+    assert.equal(parseArgs(["--json", "--suggest-version"]).ok, false);
+    assert.equal(parseArgs(["--json", "--dry-run"]).ok, false);
+    assert.equal(parseArgs(["--suggest-version", "--dry-run"]).ok, false);
   });
 
   it("accepts --flag=value syntax", () => {

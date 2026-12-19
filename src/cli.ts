@@ -36,6 +36,8 @@ Options:
   --to <ref>          end of the range (default: HEAD)
   --out <file>        changelog file to update (default: CHANGELOG.md)
   --version <x.y.z>   version label for the new section (default: Unreleased)
+  --date <YYYY-MM-DD> release date to write instead of today
+  --dry-run           print the new section and exit (writes nothing)
   --suggest-version   print the next version implied by the commits and exit
   --json              print the parsed commits as JSON and exit (writes nothing)
   -h, --help          show this help
@@ -165,7 +167,7 @@ export async function run(argv: readonly string[], io: CliIO): Promise<number> {
     args.from !== null && parseVersion(args.from) !== null ? args.from : (tag?.tag ?? "0.0.0");
   const suggestion = suggestVersion(baseVersion, commits);
 
-  const date = formatDate(io.now());
+  const date = args.date ?? formatDate(io.now());
   const compare = repository !== null && from !== null ? compareUrl(repository, from, to) : null;
   const versionLabel = args.version ?? "Unreleased";
 
@@ -211,6 +213,11 @@ export async function run(argv: readonly string[], io: CliIO): Promise<number> {
     repository,
     sections,
   });
+
+  if (args.dryRun) {
+    io.stdout(`${section}\n`);
+    return 0;
+  }
 
   let existing: string | null;
   try {
