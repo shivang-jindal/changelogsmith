@@ -30,7 +30,7 @@ export function normalizeRemoteUrl(remote: string | null | undefined): string | 
 
   if (host.toLowerCase() !== "github.com") return null;
 
-  const cleaned = path.replace(/^\/+/, "").replace(/\.git$/, "").replace(/\/+$/, "");
+  const cleaned = path.replace(/^\/+/, "").replace(/\/+$/, "").replace(/\.git$/, "");
   const segments = cleaned.split("/").filter((segment) => segment !== "");
   if (segments.length < 2) return null;
 

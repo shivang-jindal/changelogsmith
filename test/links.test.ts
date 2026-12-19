@@ -9,6 +9,7 @@ describe("normalizeRemoteUrl", () => {
 
   it("normalises a trailing slash", () => {
     assert.equal(normalizeRemoteUrl("https://github.com/owner/repo/"), "https://github.com/owner/repo");
+    assert.equal(normalizeRemoteUrl("https://github.com/owner/repo.git/"), "https://github.com/owner/repo");
   });
 
   it("normalises scp-style ssh remotes", () => {
