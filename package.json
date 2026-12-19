@@ -1,0 +1,40 @@
+{
+  "name": "changelogsmith",
+  "version": "0.1.0",
+  "description": "Generate Keep a Changelog entries from Conventional Commits. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "changelogsmith": "src/cli.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/cli.ts",
+    "test": "node --test",
+    "help": "node src/cli.ts --help"
+  },
+  "keywords": [
+    "changelog",
+    "conventional-commits",
+    "keep-a-changelog",
+    "release",
+    "semver",
+    "git",
+    "cli",
+    "typescript"
+  ],
+  "author": "Shivang Jindal",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shivang-jindal/changelogsmith.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shivang-jindal/changelogsmith/issues"
+  },
+  "homepage": "https://github.com/shivang-jindal/changelogsmith#readme"
+}

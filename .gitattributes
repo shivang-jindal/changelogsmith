@@ -1,0 +1,5 @@
+# Keep source files LF in the repository and in checkouts.
+* text=auto
+
+# Fixtures are compared byte for byte (the CRLF fixture must stay CRLF).
+test/fixtures/** -text
