@@ -8,6 +8,7 @@ export interface CliArgs {
   out: string;
   version: string | null;
   date: string | null;
+  template: string | null;
   json: boolean;
   dryRun: boolean;
   suggestVersion: boolean;
@@ -16,7 +17,7 @@ export interface CliArgs {
 
 export type ParseArgsResult = { ok: true; args: CliArgs } | { ok: false; error: string };
 
-const VALUE_FLAGS = new Set(["--from", "--to", "--out", "--version", "--date"]);
+const VALUE_FLAGS = new Set(["--from", "--to", "--out", "--version", "--date", "--template"]);
 
 export function parseArgs(argv: readonly string[]): ParseArgsResult {
   const args: CliArgs = {
@@ -25,6 +26,7 @@ export function parseArgs(argv: readonly string[]): ParseArgsResult {
     out: DEFAULT_OUT,
     version: null,
     date: null,
+    template: null,
     json: false,
     dryRun: false,
     suggestVersion: false,
@@ -70,6 +72,7 @@ export function parseArgs(argv: readonly string[]): ParseArgsResult {
       if (flag === "--from") args.from = value;
       else if (flag === "--to") args.to = value;
       else if (flag === "--out") args.out = value;
+      else if (flag === "--template") args.template = value;
       else if (flag === "--date") {
         if (!isCalendarDate(value)) {
           return { ok: false, error: `--date must be a real date in YYYY-MM-DD form (got "${value}")` };
@@ -92,6 +95,9 @@ export function parseArgs(argv: readonly string[]): ParseArgsResult {
   const outputModes = [args.json, args.suggestVersion, args.dryRun].filter(Boolean).length;
   if (outputModes > 1) {
     return { ok: false, error: "--json, --suggest-version and --dry-run are different output modes - pick one" };
+  }
+  if (args.template !== null && (args.json || args.suggestVersion)) {
+    return { ok: false, error: "--template cannot be combined with --json or --suggest-version" };
   }
 
   return { ok: true, args };

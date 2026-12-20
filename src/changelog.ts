@@ -58,19 +58,29 @@ export interface RenderOptions {
 }
 
 export function renderSection(options: RenderOptions): string {
+  const body = sectionBody(options.sections, options.repository);
+  return body === '' ? sectionHeading(options) : `${sectionHeading(options)}\n\n${body}`;
+}
+
+/** The default `## [version](compare) - date` heading. */
+export function sectionHeading(options: RenderOptions): string {
   const label = options.version ?? "Unreleased";
   const suffix = options.version !== null && options.date !== null ? ` - ${options.date}` : "";
-  const heading =
-    options.compareUrl !== null ? `## [${label}](${options.compareUrl})${suffix}` : `## [${label}]${suffix}`;
+  return options.compareUrl !== null ? `## [${label}](${options.compareUrl})${suffix}` : `## [${label}]${suffix}`;
+}
 
-  const lines: string[] = [heading];
-  for (const section of options.sections) {
-    lines.push("", `### ${section.title}`, "");
-    for (const commit of section.commits) {
-      lines.push(formatEntry(commit, options.repository));
-    }
-  }
-  return lines.join("\n");
+/** Grouped `### Title` blocks with their entries. */
+export function sectionBody(sections: readonly ChangelogSection[], repository: string | null): string {
+  return sections
+    .map((section) =>
+      [`### ${section.title}`, "", ...section.commits.map((commit) => formatEntry(commit, repository))].join("\n"),
+    )
+    .join("\n\n");
+}
+
+/** Every entry in group order, without the group headings. */
+export function allEntries(sections: readonly ChangelogSection[], repository: string | null): string {
+  return sections.flatMap((section) => section.commits.map((commit) => formatEntry(commit, repository))).join("\n");
 }
 
 /**

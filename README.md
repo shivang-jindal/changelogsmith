@@ -33,7 +33,7 @@ npm link
 ## Usage
 
 ```text
-changelogsmith [--from tag] [--to HEAD] [--out CHANGELOG.md] [--version x.y.z] [--date YYYY-MM-DD] [--dry-run] [--json] [--suggest-version]
+changelogsmith [--from tag] [--to HEAD] [--out CHANGELOG.md] [--version x.y.z] [--date YYYY-MM-DD] [--template file] [--dry-run] [--json] [--suggest-version]
 ```
 
 | Flag                | Meaning                                                                 |
@@ -43,6 +43,7 @@ changelogsmith [--from tag] [--to HEAD] [--out CHANGELOG.md] [--version x.y.z] [
 | `--out <file>`      | Changelog file to update. Default: `CHANGELOG.md`                        |
 | `--version <x.y.z>` | Version label for the new section. Default: `Unreleased`                 |
 | `--date <date>`     | Release date for the section. Default: today (UTC)                       |
+| `--template <file>` | Render the section with a custom template (see below)                    |
 | `--dry-run`         | Print the rendered section and exit (writes nothing)                     |
 | `--suggest-version` | Print the next version implied by the commits and exit (writes nothing) |
 | `--json`            | Print the parsed commits as JSON and exit (writes nothing)               |
@@ -51,6 +52,34 @@ changelogsmith [--from tag] [--to HEAD] [--out CHANGELOG.md] [--version x.y.z] [
 `--json`, `--suggest-version` and `--dry-run` are separate output modes and cannot be combined. `--date` is useful when backfilling an old release or when output must be reproducible:
 
 Exit codes: `0` success, `1` nothing written or a git/filesystem error, `2` bad usage.
+
+## Custom templates
+
+`--template <file>` replaces the default Keep a Changelog block with your own text file. Placeholders are filled for the section being written:
+
+| Placeholder | Value |
+| --- | --- |
+| `{{version}}` | Version label, or `Unreleased` |
+| `{{date}}` | Release date, empty for `Unreleased` |
+| `{{compareUrl}}` | Compare link, empty when there is no repository or range |
+| `{{heading}}` | The default `## [version](compare) - date` line |
+| `{{sections}}` | Grouped `### Added` blocks with their entries |
+| `{{entries}}` | Every entry, flat, without group headings |
+| `{{count}}` | Number of entries |
+| `{{repository}}` | Repository URL, empty when there is no remote |
+
+```md
+<!-- release.tpl -->
+## {{version}} - {{date}}
+
+{{sections}}
+```
+
+```sh
+changelogsmith --version 1.4.0 --template release.tpl
+```
+
+Unknown placeholders are rejected (exit 2) instead of being silently left in the file. The template is trimmed at the end, and it still goes through the normal section replacement, so re-running does not duplicate the version.
 
 ## Example
 

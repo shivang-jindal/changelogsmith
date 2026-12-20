@@ -12,6 +12,7 @@ describe("parseArgs", () => {
       out: "CHANGELOG.md",
       version: null,
       date: null,
+      template: null,
       json: false,
       dryRun: false,
       suggestVersion: false,

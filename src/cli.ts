@@ -25,6 +25,7 @@ import {
 } from "./git.ts";
 import { compareUrl, normalizeRemoteUrl } from "./links.ts";
 import { parseVersion, suggestVersion } from "./semver.ts";
+import { renderTemplate, templateErrors } from "./template.ts";
 
 const HELP = `changelogsmith - Keep a Changelog from Conventional Commits, zero dependencies
 
@@ -37,6 +38,7 @@ Options:
   --out <file>        changelog file to update (default: CHANGELOG.md)
   --version <x.y.z>   version label for the new section (default: Unreleased)
   --date <YYYY-MM-DD> release date to write instead of today
+  --template <file>   render the section with a custom template (see below)
   --dry-run           print the new section and exit (writes nothing)
   --suggest-version   print the next version implied by the commits and exit
   --json              print the parsed commits as JSON and exit (writes nothing)
@@ -48,9 +50,15 @@ Commit types:
   security type or scope -> Security
   chore, test, build, ci and style are left out unless they are breaking
 
+Template placeholders:
+  {{version}} {{date}} {{compareUrl}} {{heading}} {{sections}} {{entries}}
+  {{count}} {{repository}} - unknown placeholders are rejected.
+  Example: "## {{version}} ({{date}})\n\n{{sections}}\n"
+
 Examples:
   changelogsmith --version 1.4.0
   changelogsmith --from v1.2.0 --to v1.3.0 --version 1.3.0
+  changelogsmith --template release.md --version 1.4.0
   changelogsmith --suggest-version
   changelogsmith --json
 
@@ -206,13 +214,31 @@ export async function run(argv: readonly string[], io: CliIO): Promise<number> {
     );
   }
 
-  const section = renderSection({
+  const sectionOptions = {
     version: args.version,
     date: args.version !== null ? date : null,
     compareUrl: compare,
     repository,
     sections,
-  });
+  };
+  let section: string;
+  if (args.template !== null) {
+    let template: string;
+    try {
+      template = await readFile(args.template, "utf8");
+    } catch (error) {
+      io.stderr(`changelogsmith: cannot read template ${args.template}: ${errorMessage(error)}\n`);
+      return 1;
+    }
+    const errors = templateErrors(template);
+    if (errors.length > 0) {
+      for (const message of errors) io.stderr(`changelogsmith: template ${args.template}: ${message}\n`);
+      return 2;
+    }
+    section = renderTemplate(template.trimEnd(), sectionOptions);
+  } else {
+    section = renderSection(sectionOptions);
+  }
 
   if (args.dryRun) {
     io.stdout(`${section}\n`);
